@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>IP Address Library — Complete AWS Networking Reference</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --brand: #FC5F2C;
+    --brand-dark: #d44a1e;
+    --brand-light: #fff0ea;
+    --ink: #1a1209;
+    --ink-muted: #4a3f35;
+    --ink-faint: #9c8e84;
+    --rule: #e8e0d8;
+    --bg: #ffffff;
+    --surface: #faf9f7;
+    --mono: 'IBM Plex Mono', monospace;
+    --display: 'Syne', sans-serif;
+    --body: 'Lora', Georgia, serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--body);
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1;
+    overflow-x: hidden;
+  }
+
+  /* ── HERO ── */
+  #hero {
+    background: var(--brand);
+    min-height: 100vh;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(255,255,255,.04) 0px, rgba(255,255,255,.04) 1px, transparent 1px, transparent 60px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.04) 0px, rgba(255,255,255,.04) 1px, transparent 1px, transparent 60px);
+    pointer-events: none;
+  }
+
+  .hero-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2rem 4rem;
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-logo {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: rgba(255,255,255,.7);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+
+  .hero-badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: rgba(255,255,255,.6);
+    border: 1px solid rgba(255,255,255,.25);
+    padding: 4px 12px;
+    border-radius: 999px;
+    letter-spacing: .1em;
+  }
+
+  .hero-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 4rem 0;
+    position: relative;
+    z-index: 2;
+    gap: 3rem;
+  }
+
+  .hero-eyebrow {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: rgba(255,255,255,.6);
+    letter-spacing: .2em;
+    text-transform: uppercase;
+  }
+
+  .hero-title {
+    font-family: var(--display);
+    font-size: clamp(60px, 9vw, 130px);
+    font-weight: 800;
+    color: #fff;
+    line-height: .92;
+    letter-spacing: -.03em;
+  }
+
+  .hero-title span {
+    color: rgba(255,255,255,.3);
+    display: block;
+    font-size: clamp(40px, 6vw, 88px);
+    font-weight: 600;
+  }
+
+  /* IPv4 anatomy block */
+  .ipv4-anatomy {
+    width: 100%;
+    max-width: 860px;
+  }
+
+  .ipv4-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: rgba(255,255,255,.5);
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    margin-bottom: .75rem;
+  }
+
+  .ipv4-box {
+    display: flex;
+    gap: 4px;
+    align-items: stretch;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+
+  .ipv4-octet {
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 8px;
+    padding: 1rem 1.5rem;
+    flex: 1;
+    min-width: 160px;
+    backdrop-filter: blur(4px);
+    position: relative;
+  }
+
+  .ipv4-octet.highlight {
+    background: rgba(255,255,255,.22);
+    border-color: rgba(255,255,255,.5);
+  }
+
+  .octet-num {
+    font-family: var(--mono);
+    font-size: clamp(28px, 4vw, 42px);
+    font-weight: 500;
+    color: #fff;
+    line-height: 1;
+    margin-bottom: .4rem;
+  }
+
+  .octet-dot {
+    font-family: var(--mono);
+    font-size: 36px;
+    color: rgba(255,255,255,.4);
+    display: flex;
+    align-items: center;
+    padding-top: 1.2rem;
+    padding-bottom: .5rem;
+    font-weight: 700;
+    flex: 0;
+  }
+
+  .octet-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,.5);
+    margin-bottom: .25rem;
+  }
+
+  .octet-desc {
+    font-family: var(--body);
+    font-size: 12px;
+    color: rgba(255,255,255,.75);
+    line-height: 1.5;
+  }
+
+  .ipv4-bits {
+    display: flex;
+    gap: 2px;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+  }
+
+  .bit {
+    font-family: var(--mono);
+    font-size: 10px;
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 3px;
+  }
+
+  .bit.one { background: rgba(255,255,255,.35); color: #fff; }
+  .bit.zero { background: rgba(255,255,255,.1); color: rgba(255,255,255,.5); }
+  .bit.sep { width: 6px; background: transparent; }
+
+  .ipv4-meta {
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+    margin-top: 1.5rem;
+  }
+
+  .meta-pill {
+    background: rgba(255,255,255,.1);
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 999px;
+    padding: 6px 16px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: rgba(255,255,255,.8);
+    letter-spacing: .05em;
+  }
+
+  .meta-pill strong { color: #fff; }
+
+  .hero-footer {
+    padding: 2rem 4rem 3rem;
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .hero-scroll {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: rgba(255,255,255,.5);
+    text-decoration: none;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    transition: color .2s;
+  }
+
+  .hero-scroll:hover { color: rgba(255,255,255,.9); }
+
+  .hero-stat {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: rgba(255,255,255,.4);
+    letter-spacing: .08em;
+  }
+
+  .hero-stat strong {
+    font-size: 16px;
+    color: rgba(255,255,255,.9);
+    display: block;
+    font-weight: 500;
+  }
+
+  /* ── MAIN CONTENT ── */
+  #content {
+    background: var(--bg);
+  }
+
+  .toc-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--rule);
+    padding: 1rem 4rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .toc-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--ink-faint);
+    text-transform: uppercase;
+    letter-spacing: .15em;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .toc-links {
+    display: flex;
+    gap: .75rem;
+    flex-wrap: wrap;
+  }
+
+  .toc-link {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--ink-muted);
+    text-decoration: none;
+    padding: 3px 10px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    transition: all .15s;
+    white-space: nowrap;
+    letter-spacing: .04em;
+  }
+
+  .toc-link:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+    background: var(--brand-light);
+  }
+
+  /* SECTIONS */
+  .sections-wrapper {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 5rem 4rem;
+  }
+
+  .section-chapter {
+    margin-bottom: 6rem;
+  }
+
+  .chapter-header {
+    display: flex;
+    align-items: baseline;
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .chapter-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--brand);
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    flex-shrink: 0;
+    padding-top: .2rem;
+  }
+
+  .chapter-title {
+    font-family: var(--display);
+    font-size: clamp(22px, 3.5vw, 36px);
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.1;
+    letter-spacing: -.02em;
+  }
+
+  .topic-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .topic-card {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    padding: 1.5rem;
+    position: relative;
+    transition: border-color .2s, box-shadow .2s;
+  }
+
+  .topic-card:hover {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px rgba(252,95,44,.06);
+  }
+
+  .topic-card.wide {
+    grid-column: 1 / -1;
+  }
+
+  .topic-tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--brand);
+    background: var(--brand-light);
+    padding: 3px 8px;
+    border-radius: 4px;
+    margin-bottom: .75rem;
+  }
+
+  .topic-name {
+    font-family: var(--display);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: .75rem;
+    line-height: 1.2;
+    letter-spacing: -.01em;
+  }
+
+  .topic-body {
+    font-family: var(--body);
+    font-size: 14px;
+    color: var(--ink-muted);
+    line-height: 1.75;
+  }
+
+  .topic-body p { margin-bottom: .75rem; }
+  .topic-body p:last-child { margin-bottom: 0; }
+
+  .subtopics {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+  }
+
+  .sub-chip {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--ink-faint);
+    background: var(--bg);
+    border: 1px solid var(--rule);
+    padding: 3px 8px;
+    border-radius: 4px;
+    letter-spacing: .04em;
+  }
+
+  /* Divider */
+  .chapter-divider {
+    height: 1px;
+    background: var(--rule);
+    margin: 4rem 0;
+  }
+
+  /* Footer */
+  footer {
+    background: var(--ink);
+    color: rgba(255,255,255,.5);
+    padding: 3rem 4rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  footer .f-logo {
+    font-family: var(--display);
+    font-size: 18px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -.02em;
+  }
+
+  footer .f-note {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .08em;
+  }
+
+  /* Scroll arrow animation */
+  @keyframes bounce {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(5px); }
+  }
+
+  .scroll-arrow { animation: bounce 1.8s ease-in-out infinite; display: inline-block; }
+
+  @media (max-width: 768px) {
+    .hero-nav, .hero-body, .hero-footer { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .toc-bar { padding: .75rem 1.5rem; }
+    .sections-wrapper { padding: 3rem 1.5rem; }
+    footer { padding: 2rem 1.5rem; }
+    .ipv4-box { gap: 6px; }
+    .octet-dot { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════ HERO ═══════════════════════════════ -->
+<section id="hero">
+  <nav class="hero-nav">
+    <span class="hero-logo">IP Address Library</span>
+    <span class="hero-badge">AWS Networking · 48 Topics</span>
+  </nav>
+
+  <div class="hero-body">
+    <p class="hero-eyebrow">Complete Reference · AWS Networking</p>
+    <h1 class="hero-title">
+      IP Address
+      <span>Library</span>
+    </h1>
+
+    <!-- IPv4 anatomy -->
+    <div class="ipv4-anatomy">
+      <p class="ipv4-label">IPv4 Address Anatomy — 192.168.1.104</p>
+      <div class="ipv4-box">
+        <div class="ipv4-octet highlight">
+          <p class="octet-label">Octet 1 · Network</p>
+          <p class="octet-num">192</p>
+          <p class="octet-desc">First octet identifies the network class. 192 falls in Class C (192–223), used for small private networks under RFC 1918.</p>
+          <div class="ipv4-bits">
+            <span class="bit one">1</span><span class="bit one">1</span><span class="bit zero">0</span><span class="bit zero">0</span><span class="bit zero">0</span><span class="bit zero">0</span><span class="bit zero">0</span><span class="bit zero">0</span>
+          </div>
+        </div>
+        <div class="octet-dot">·</div>
+        <div class="ipv4-octet highlight">
+          <p class="octet-label">Octet 2 · Network</p>
+          <p class="octet-num">168</p>
+          <p class="octet-desc">Second octet extends the network identifier. Together with octet 1, defines the specific private address block 192.168.x.x.</p>
+          <div class="ipv4-bits">
+            <span class="bit one">1</span><span class="bit zero">0</span><span class="bit one">1</span><span class="bit zero">0</span><span class="bit one">1</span><span class="bit zero">0</span><span class="bit zero">0</span><span class="bit zero">0</span>
+          </div>
+        </div>
+        <div class="octet-dot">·</div>
+        <div class="ipv4-octet">
+          <p class="octet-label">Octet 3 · Subnet</p>
+          <p class="octet-num">1</p>
+          <p class="octet-desc">Third octet represents the subnet segment. A /24 prefix means this entire octet belongs to the subnet portion of the address.</p>
+          <div class="ipv4-bits">
+            <span class="bit zero">0</span><span class="bit zero">0</span><span class="bit zero">0</span><span class="bit zero">0</span><span class="bit zero">0</span><span class="bit zero">0</span><span class="bit zero">0</span><span class="bit one">1</span>
+          </div>
+        </div>
+        <div class="octet-dot">·</div>
+        <div class="ipv4-octet">
+          <p class="octet-label">Octet 4 · Host</p>
+          <p class="octet-num">104</p>
+          <p class="octet-desc">Fourth octet identifies the specific host device on the subnet. Valid range is 1–254 (0 = network, 255 = broadcast).</p>
+          <div class="ipv4-bits">
+            <span class="bit zero">0</span><span class="bit one">1</span><span class="bit one">1</span><span class="bit zero">0</span><span class="bit one">1</span><span class="bit zero">0</span><span class="bit zero">0</span><span class="bit zero">0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ipv4-meta">
+        <span class="meta-pill"><strong>32 bits</strong> total · 4 octets × 8 bits</span>
+        <span class="meta-pill"><strong>4.29 billion</strong> possible IPv4 addresses</span>
+        <span class="meta-pill"><strong>RFC 1918</strong> private range 192.168.0.0/16</span>
+        <span class="meta-pill"><strong>/24 prefix</strong> = 256 IPs, 254 usable hosts</span>
+        <span class="meta-pill"><strong>Class C</strong> network · 192–223 first octet range</span>
+        <span class="meta-pill"><strong>Dotted decimal</strong> notation: 0–255 per octet</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-footer">
+    <a href="#content" class="hero-scroll">
+      <span class="scroll-arrow">↓</span>
+      <span>Explore All 48 Topics</span>
+    </a>
+    <div style="display:flex;gap:2.5rem;flex-wrap:wrap;">
+      <div class="hero-stat"><strong>48</strong> Topics Covered</div>
+      <div class="hero-stat"><strong>AWS</strong> Networking</div>
+      <div class="hero-stat"><strong>IPv4 + IPv6</strong> Reference</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ CONTENT ═══════════════════════════════ -->
+<div id="content">
+
+  <!-- TOC -->
+  <div class="toc-bar">
+    <span class="toc-label">Jump to</span>
+    <div class="toc-links">
+      <a class="toc-link" href="#ch1">Foundations</a>
+      <a class="toc-link" href="#ch2">VPC</a>
+      <a class="toc-link" href="#ch3">CIDR</a>
+      <a class="toc-link" href="#ch4">IPv4</a>
+      <a class="toc-link" href="#ch5">IPv6</a>
+      <a class="toc-link" href="#ch6">Subnets</a>
+      <a class="toc-link" href="#ch7">Allocation</a>
+      <a class="toc-link" href="#ch8">ENI</a>
+      <a class="toc-link" href="#ch9">EIP</a>
+      <a class="toc-link" href="#ch10">Routing</a>
+      <a class="toc-link" href="#ch11">Gateways</a>
+      <a class="toc-link" href="#ch12">Security</a>
+      <a class="toc-link" href="#ch13">Hybrid</a>
+      <a class="toc-link" href="#ch14">Services</a>
+      <a class="toc-link" href="#ch15">Advanced</a>
+    </div>
+  </div>
+
+  <div class="sections-wrapper">
+
+    <!-- ── CHAPTER 1: FOUNDATIONS ── -->
+    <div class="section-chapter" id="ch1">
+      <div class="chapter-header">
+        <span class="chapter-num">Chapter 01</span>
+        <h2 class="chapter-title">AWS Networking Foundations</h2>
+      </div>
+      <div class="topic-grid">
+
+        <div class="topic-card wide" id="t1">
+          <span class="topic-tag">Topic 01</span>
+          <h3 class="topic-name">AWS Global Infrastructure & Software-Defined Networking</h3>
+          <div class="topic-body">
+            <p>AWS operates a global network infrastructure spanning multiple geographic Regions, each composed of two or more isolated Availability Zones (AZs). Regions are fully independent data center clusters connected by AWS's private backbone network — a high-speed, low-latency fiber mesh that never traverses the public internet, offering predictable and secure inter-region traffic. Local Zones extend compute closer to end users in metro areas for latency-sensitive workloads, while Edge Locations serve CloudFront and Route 53 globally.</p>
+            <p>All AWS networking is software-defined, meaning there are no physical switches or routers that customers manage. Virtual constructs like VPCs, route tables, and security groups are programmatic abstractions running on AWS's underlying hypervisor and SDN layer. This enables instant provisioning, flexible topology changes, and granular control without touching hardware. AWS's shared responsibility model divides networking duties — AWS secures the global infrastructure and underlying hardware, while customers are responsible for configuring VPCs, security groups, NACLs, routing, and encryption in transit.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">Regions</span><span class="sub-chip">Availability Zones</span><span class="sub-chip">Local Zones</span><span class="sub-chip">Edge Locations</span><span class="sub-chip">AWS Backbone</span><span class="sub-chip">SDN</span><span class="sub-chip">Shared Responsibility</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── CHAPTER 2: VPC ── -->
+    <div class="section-chapter" id="ch2">
+      <div class="chapter-header">
+        <span class="chapter-num">Chapter 02</span>
+        <h2 class="chapter-title">Amazon VPC — Virtual Private Cloud</h2>
+      </div>
+      <div class="topic-grid">
+
+        <div class="topic-card" id="t2">
+          <span class="topic-tag">Topic 02</span>
+          <h3 class="topic-name">Amazon VPC Core Concepts</h3>
+          <div class="topic-body">
+            <p>A Virtual Private Cloud (VPC) is a logically isolated section of the AWS cloud where you can launch resources in a virtual network you define. It is regional in scope — a VPC spans all Availability Zones within a single AWS Region but cannot span multiple Regions. Each AWS account receives a Default VPC per region pre-configured with public subnets, an Internet Gateway, and a permissive security setup to allow immediate use.</p>
+            <p>Custom VPCs give you full control over IP address ranges, subnets, routing, and network gateways. VPCs are fundamentally isolated from each other and from the internet unless explicitly connected. Multi-VPC architectures are common in production to separate workloads by environment, team, or compliance boundary. AWS imposes soft limits such as 5 VPCs per region per account, which can be increased via a service quota request.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">Default VPC</span><span class="sub-chip">Custom VPC</span><span class="sub-chip">Regional Scope</span><span class="sub-chip">VPC Isolation</span><span class="sub-chip">Multi-VPC</span><span class="sub-chip">VPC Limits</span>
+          </div>
+        </div>
+
+        <div class="topic-card" id="t2b">
+          <span class="topic-tag">Topic 02 · Sub</span>
+          <h3 class="topic-name">VPC CIDR Blocks — IPv4 & IPv6</h3>
+          <div class="topic-body">
+            <p>When creating a VPC, you assign a primary CIDR block — a contiguous range of IP addresses expressed in CIDR notation. Valid VPC IPv4 CIDR sizes range from /16 (65,536 IPs) to /28 (16 IPs). You can also associate secondary CIDR blocks to expand IP space without recreating the VPC, useful when the primary range becomes exhausted.</p>
+            <p>IPv6 CIDRs can be added to a VPC as a /56 block, automatically assigned from AWS's managed IPv6 pool. Overlapping CIDRs between VPCs prevent peering and routing, so careful non-overlapping CIDR design is critical in multi-VPC and hybrid environments. VPC resizing by adding secondary CIDRs is preferred over recreating infrastructure.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">CIDR Assignment</span><span class="sub-chip">Secondary CIDRs</span><span class="sub-chip">IPv4 CIDR</span><span class="sub-chip">IPv6 CIDR</span><span class="sub-chip">Overlapping CIDRs</span><span class="sub-chip">VPC Resizing</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── CHAPTER 3: CIDR ── -->
+    <div class="section-chapter" id="ch3">
+      <div class="chapter-header">
+        <span class="chapter-num">Chapter 03</span>
+        <h2 class="chapter-title">CIDR Blocks in AWS</h2>
+      </div>
+      <div class="topic-grid">
+
+        <div class="topic-card wide" id="t3">
+          <span class="topic-tag">Topic 03</span>
+          <h3 class="topic-name">CIDR Notation, Planning & IP Capacity</h3>
+          <div class="topic-body">
+            <p>CIDR (Classless Inter-Domain Routing) notation expresses an IP address range as a base address followed by a prefix length (e.g., 10.0.0.0/16). The prefix length defines how many bits are fixed (the network portion) and how many are variable (host addresses). A /16 yields 65,536 addresses, /24 yields 256, /28 yields 16, and /32 identifies a single host. In AWS VPCs and subnets, the prefix length directly controls usable IP capacity.</p>
+            <p>Private IP ranges defined by RFC 1918 — 10.0.0.0/8, 172.16.0.0/12, and 192.168.0.0/16 — are the recommended building blocks for VPC CIDRs. Public ranges are globally routable and should not be used as private VPC CIDRs unless you own them via BYOIP. Good IP address capacity planning prevents IP exhaustion, which manifests as failures launching new EC2 instances, ECS tasks, or Lambda functions in a subnet. Secondary CIDR association extends an existing VPC without disruption, enabling growth without re-architecture.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">/16</span><span class="sub-chip">/24</span><span class="sub-chip">/28</span><span class="sub-chip">/32</span><span class="sub-chip">RFC 1918</span><span class="sub-chip">IP Exhaustion</span><span class="sub-chip">Capacity Planning</span><span class="sub-chip">Secondary CIDR</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── CHAPTER 4: IPv4 ── -->
+    <div class="section-chapter" id="ch4">
+      <div class="chapter-header">
+        <span class="chapter-num">Chapter 04</span>
+        <h2 class="chapter-title">AWS IPv4 Addressing</h2>
+      </div>
+      <div class="topic-grid">
+
+        <div class="topic-card" id="t4">
+          <span class="topic-tag">Topic 04</span>
+          <h3 class="topic-name">Private & Public IPv4 Addresses</h3>
+          <div class="topic-body">
+            <p>Private IPv4 addresses are assigned from your VPC's CIDR range and are only reachable within the VPC and connected networks. Public IPv4 addresses are internet-routable and can be auto-assigned to instances in public subnets at launch, but these are dynamic and lost when the instance stops. Elastic IPs (EIPs) provide static public IPv4 that persists across instance lifecycle events, critical for services requiring a consistent public endpoint.</p>
+            <p>BYOIP (Bring Your Own IP) lets you advertise IP prefixes you own into AWS, maintaining consistency for customers already using your IP space. Due to IPv4 exhaustion globally, AWS now charges for all public IPv4 addresses — including Elastic IPs, auto-assigned IPs, and IPs on ELBs — at $0.005/hour each. This makes IPv6 adoption increasingly cost-beneficial for large-scale deployments.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">Private IPv4</span><span class="sub-chip">Public IPv4</span><span class="sub-chip">Elastic IP</span><span class="sub-chip">BYOIP</span><span class="sub-chip">Dynamic IP</span><span class="sub-chip">Static IP</span><span class="sub-chip">IPv4 Charges</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── CHAPTER 5: IPv6 ── -->
+    <div class="section-chapter" id="ch5">
+      <div class="chapter-header">
+        <span class="chapter-num">Chapter 05</span>
+        <h2 class="chapter-title">AWS IPv6 Addressing</h2>
+      </div>
+      <div class="topic-grid">
+
+        <div class="topic-card wide" id="t5">
+          <span class="topic-tag">Topic 05</span>
+          <h3 class="topic-name">IPv6-Enabled VPCs, Dual-Stack & Egress-Only Gateway</h3>
+          <div class="topic-body">
+            <p>AWS supports IPv6 natively in VPCs, assigning a /56 IPv6 CIDR block to the VPC and /64 CIDRs to each subnet. IPv6 addresses in AWS are globally unique and publicly routable by design — there are no private IPv6 addresses in AWS (unlike IPv4's RFC 1918). All IPv6 addresses assigned to instances are internet-accessible unless routing and security groups prevent it. AWS manages the IPv6 address pool and assigns them at no additional charge for the addresses themselves.</p>
+            <p>Dual-stack networking means a VPC or instance carries both an IPv4 and an IPv6 address simultaneously, communicating over either protocol. IPv6-only subnets serve workloads that no longer need IPv4, saving IP costs. The Egress-Only Internet Gateway (EIGW) is the IPv6 equivalent of a NAT Gateway — it allows IPv6 instances in private subnets to initiate outbound internet connections while blocking unsolicited inbound IPv6 traffic, maintaining security parity with IPv4 NAT patterns.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">IPv6 VPC</span><span class="sub-chip">/56 CIDR</span><span class="sub-chip">/64 Subnet</span><span class="sub-chip">Dual-Stack</span><span class="sub-chip">IPv6-Only Subnets</span><span class="sub-chip">EIGW</span><span class="sub-chip">IPv6 Routing</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── CHAPTER 6: SUBNETS ── -->
+    <div class="section-chapter" id="ch6">
+      <div class="chapter-header">
+        <span class="chapter-num">Chapter 06</span>
+        <h2 class="chapter-title">Subnets in AWS</h2>
+      </div>
+      <div class="topic-grid">
+
+        <div class="topic-card" id="t6">
+          <span class="topic-tag">Topic 06</span>
+          <h3 class="topic-name">Subnet Types, CIDR & Reserved IPs</h3>
+          <div class="topic-body">
+            <p>Subnets subdivide a VPC's CIDR range and are scoped to a single Availability Zone. A public subnet has a route to an Internet Gateway and instances can have public IPs. A private subnet routes outbound traffic through a NAT Gateway and has no direct internet access. An isolated subnet has no outbound internet route at all, used for backend databases and internal services requiring maximum isolation.</p>
+            <p>AWS reserves 5 IP addresses in every subnet: the first IP (network address), second (VPC router), third (AWS DNS), fourth (future use), and the last IP (broadcast). For a /28 subnet with 16 total IPs, only 11 are usable. Subnet sizing must account for these reservations plus headroom for future growth. Each subnet is associated with one route table controlling its traffic paths.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">Public Subnet</span><span class="sub-chip">Private Subnet</span><span class="sub-chip">Isolated Subnet</span><span class="sub-chip">5 Reserved IPs</span><span class="sub-chip">AZ Scope</span><span class="sub-chip">Subnet Sizing</span>
+          </div>
+        </div>
+
+        <div class="topic-card" id="t7">
+          <span class="topic-tag">Topic 07</span>
+          <h3 class="topic-name">IP Allocation Inside AWS</h3>
+          <div class="topic-body">
+            <p>When an EC2 instance or resource is launched in a subnet, AWS automatically assigns a private IP from the subnet's available range. You can also specify a manual static private IP at launch time, which persists for the instance's lifetime. Secondary private IPs can be assigned to the same ENI — useful for hosting multiple services or for IP failover scenarios where a secondary IP is moved between instances.</p>
+            <p>Multiple IPs per ENI (Elastic Network Interface) enable use cases like multi-tenant hosting, SSL certificate isolation per IP, and container networking patterns. The number of secondary IPs supported varies by EC2 instance type and size. Static private IPs are critical for services like internal DNS entries, license servers, or databases that peer systems depend on via fixed IP addresses.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">Auto IP Assignment</span><span class="sub-chip">Static Private IP</span><span class="sub-chip">Secondary IPs</span><span class="sub-chip">Multiple IPs per ENI</span><span class="sub-chip">Manual Assignment</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── CHAPTER 7: ENI & EIP ── -->
+    <div class="section-chapter" id="ch7">
+      <div class="chapter-header">
+        <span class="chapter-num">Chapter 07–09</span>
+        <h2 class="chapter-title">ENI, Elastic IPs & Public vs Private</h2>
+      </div>
+      <div class="topic-grid">
+
+        <div class="topic-card" id="t8">
+          <span class="topic-tag">Topic 08</span>
+          <h3 class="topic-name">Elastic Network Interfaces (ENI)</h3>
+          <div class="topic-body">
+            <p>An Elastic Network Interface (ENI) is a virtual network card that can be attached to EC2 instances. Every instance has a primary ENI (eth0) created at launch with a primary private IP, optional secondary private IPs, a MAC address, and security group associations. Additional secondary ENIs can be attached to the same instance to create multi-homed instances — useful for separating management traffic, routing between subnets, or enabling high-availability failover.</p>
+            <p>ENIs can be detached from one instance and re-attached to another within the same AZ, enabling IP failover architectures. The ENI retains its private IPs, security groups, and public IP mappings across this move. ENI lifecycle is independent of instance lifecycle — stopping or terminating an instance does not destroy a secondary ENI that was brought in after launch, enabling IP address portability across replacement instances.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">Primary ENI</span><span class="sub-chip">Secondary ENI</span><span class="sub-chip">Attach/Detach</span><span class="sub-chip">ENI Failover</span><span class="sub-chip">Multi-homed</span><span class="sub-chip">MAC Address</span>
+          </div>
+        </div>
+
+        <div class="topic-card" id="t9">
+          <span class="topic-tag">Topic 09</span>
+          <h3 class="topic-name">Elastic IP Addresses (EIP)</h3>
+          <div class="topic-body">
+            <p>An Elastic IP is a static, persistent public IPv4 address allocated to your AWS account. Unlike auto-assigned public IPs that disappear when an instance stops, an EIP remains associated until explicitly released. You can remap an EIP from a failed instance to a standby instance in seconds, enabling rapid IP failover for internet-facing services. EIPs are billed when allocated but not associated with a running instance, incentivizing you to release unused addresses.</p>
+            <p>EIP quotas default to 5 per region but can be increased. BYOIP addresses can be brought into AWS and used as EIPs, maintaining existing DNS and partner relationships. In high availability architectures, EIPs are combined with health-check scripts or Route 53 health checks to automatically remap the IP to a healthy instance, keeping the same public endpoint available. EIPs map to private IPs via AWS's 1:1 NAT at the internet gateway boundary.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">Static Public IPv4</span><span class="sub-chip">EIP Remapping</span><span class="sub-chip">EIP Billing</span><span class="sub-chip">EIP Failover</span><span class="sub-chip">NAT with EIP</span><span class="sub-chip">BYOIP</span>
+          </div>
+        </div>
+
+        <div class="topic-card" id="t10">
+          <span class="topic-tag">Topic 10</span>
+          <h3 class="topic-name">Public vs Private Addressing in AWS</h3>
+          <div class="topic-body">
+            <p>Private addresses enable internal communication between AWS resources within the same VPC or across peered/connected networks. They are never directly internet-routable. Public addresses, whether auto-assigned or Elastic, allow instances to be reachable from the internet when paired with an Internet Gateway and appropriate routing and security group rules. Private subnet instances need NAT to reach the internet — they initiate outbound connections through a NAT Gateway, which replaces the source IP with the NAT's Elastic IP.</p>
+            <p>The architecture decision of public vs private addressing has deep security implications. Public subnets host load balancers, bastion hosts, and NAT Gateways. Application servers and databases should reside in private subnets, accessible only through load balancers or VPC-internal routes. This defense-in-depth layering reduces the attack surface significantly, as private instances have no directly reachable public address.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">Internal Communication</span><span class="sub-chip">Internet Communication</span><span class="sub-chip">NAT Dependency</span><span class="sub-chip">Security Implications</span><span class="sub-chip">Public Subnet Routing</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── CHAPTER 8: GATEWAYS & ROUTING ── -->
+    <div class="section-chapter" id="ch8" id="ch10" id="ch11">
+      <div class="chapter-header">
+        <span class="chapter-num">Chapter 10–15</span>
+        <h2 class="chapter-title">Gateways, NAT & Routing</h2>
+      </div>
+      <div class="topic-grid">
+
+        <div class="topic-card" id="t11">
+          <span class="topic-tag">Topic 11</span>
+          <h3 class="topic-name">Internet Gateway (IGW)</h3>
+          <div class="topic-body">
+            <p>The Internet Gateway is a horizontally scaled, redundant, highly available VPC component that allows communication between instances in your VPC and the internet. It serves two purposes: providing a target in route tables for internet-bound traffic, and performing NAT for instances with public IPv4 addresses. Without an IGW attached to the VPC and a route pointing 0.0.0.0/0 to the IGW in a subnet's route table, no internet access is possible — even if the instance has a public IP.</p>
+            <p>IGWs are fully managed by AWS, require no bandwidth provisioning, and support both IPv4 and IPv6 traffic. For IPv4, the IGW performs 1:1 NAT between the instance's private IP and its associated public or Elastic IP. For IPv6, since all addresses are globally routable, the IGW simply routes packets without address translation. An IGW can only be attached to one VPC at a time, and a VPC can only have one IGW.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">IGW Attachment</span><span class="sub-chip">Route Table Integration</span><span class="sub-chip">1:1 NAT</span><span class="sub-chip">IPv4 & IPv6</span><span class="sub-chip">Managed Service</span>
+          </div>
+        </div>
+
+        <div class="topic-card" id="t12">
+          <span class="topic-tag">Topic 12</span>
+          <h3 class="topic-name">Egress-Only Internet Gateway</h3>
+          <div class="topic-body">
+            <p>The Egress-Only Internet Gateway (EIGW) is specifically designed for IPv6 traffic. Because IPv6 addresses in AWS are globally routable, a standard Internet Gateway would allow both inbound and outbound IPv6 traffic. The EIGW restricts this to outbound-only, allowing IPv6 instances in private subnets to initiate connections to the internet (e.g., for software updates) while blocking all unsolicited inbound IPv6 connections.</p>
+            <p>This behavior mirrors how NAT Gateways work for IPv4 — private instances can reach out, but external parties cannot initiate connections inward. To use an EIGW, you create it in the VPC and add a route in the private subnet's route table pointing ::/0 (all IPv6) to the EIGW. It is stateful, remembering outbound connections and allowing return traffic, and is managed and highly available by AWS with no bandwidth limits to configure.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">IPv6 Outbound-Only</span><span class="sub-chip">Private IPv6 Networking</span><span class="sub-chip">Inbound Block</span><span class="sub-chip">::/0 Route</span><span class="sub-chip">Stateful</span>
+          </div>
+        </div>
+
+        <div class="topic-card" id="t13">
+          <span class="topic-tag">Topic 13</span>
+          <h3 class="topic-name">NAT in AWS — NAT Gateway & NAT Instance</h3>
+          <div class="topic-body">
+            <p>Network Address Translation (NAT) enables private subnet instances to reach the internet for outbound connections while blocking inbound connections. AWS offers two solutions: the managed NAT Gateway and the self-managed NAT Instance. NAT Gateway is the recommended approach — it is fully managed, scales automatically up to 100 Gbps, is highly available within an AZ, requires an Elastic IP, and needs no OS patching. You deploy one NAT Gateway per AZ for high availability, routing each AZ's private subnets to its local NAT Gateway to avoid cross-AZ data transfer charges.</p>
+            <p>Public NAT Gateways sit in public subnets and translate private IPs to the EIP for internet access (SNAT). Private NAT Gateways enable communication between overlapping-CIDR networks or for routing through a central inspection firewall — they don't require an EIP. NAT Instances are EC2 instances running NAT software; they offer more flexibility (can be used as bastion hosts) but require manual scaling, patching, and failover management. Source/destination check must be disabled on NAT instances.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">NAT Gateway</span><span class="sub-chip">Public NAT</span><span class="sub-chip">Private NAT</span><span class="sub-chip">NAT Instance</span><span class="sub-chip">SNAT</span><span class="sub-chip">Port Translation</span><span class="sub-chip">Per-AZ NAT</span>
+          </div>
+        </div>
+
+        <div class="topic-card" id="t14">
+          <span class="topic-tag">Topic 14</span>
+          <h3 class="topic-name">Route Tables</h3>
+          <div class="topic-body">
+            <p>Route tables are sets of rules (routes) that determine where network traffic is directed. Every VPC has a main route table applied to all subnets not explicitly associated with a custom route table. Custom route tables can be created for fine-grained routing control per subnet. Every route table contains a local route (e.g., 10.0.0.0/16 → local) that enables intra-VPC communication and cannot be deleted. Static routes are manually added, while propagated routes are automatically injected by Virtual Private Gateways via BGP.</p>
+            <p>Route targets include Internet Gateways, NAT Gateways, specific ENIs, Virtual Private Gateways (VGW), Transit Gateways (TGW), VPC peering connections, and VPC endpoints. Each subnet can only be associated with one route table at a time. Route table design is the primary tool for creating public vs private subnet behavior — a subnet is "public" only because its route table has a 0.0.0.0/0 route to an IGW.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">Main Route Table</span><span class="sub-chip">Custom Route Table</span><span class="sub-chip">Local Route</span><span class="sub-chip">Static Routes</span><span class="sub-chip">Route Propagation</span><span class="sub-chip">Route Targets</span>
+          </div>
+        </div>
+
+        <div class="topic-card" id="t15">
+          <span class="topic-tag">Topic 15</span>
+          <h3 class="topic-name">AWS Routing Concepts</h3>
+          <div class="topic-body">
+            <p>AWS routing follows standard longest-prefix-match (LPM) logic: the most specific route matching the destination IP wins. A route to 10.0.1.0/24 takes priority over 10.0.0.0/16 for matching traffic. Route priority also considers the route type — local routes always win over propagated or static routes for intra-VPC traffic. Blackhole routes explicitly discard traffic destined for a prefix, useful for security controls or deprecating old network ranges.</p>
+            <p>Dynamic routing via BGP allows on-premises and cloud networks to exchange routes automatically. Propagated routes from a Virtual Private Gateway or Transit Gateway appear in the route table automatically based on BGP advertisements. Transit routing — using one VPC or gateway to route traffic between two others — requires careful planning to avoid routing loops and asymmetric paths. AWS does not support transitive routing through VPC peering, making Transit Gateway the appropriate tool for hub-and-spoke topologies.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">Longest Prefix Match</span><span class="sub-chip">Route Priority</span><span class="sub-chip">Blackhole Routes</span><span class="sub-chip">Dynamic Routing</span><span class="sub-chip">BGP Propagation</span><span class="sub-chip">Transit Routing</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── CHAPTER 9: SECURITY ── -->
+    <div class="section-chapter" id="ch12">
+      <div class="chapter-header">
+        <span class="chapter-num">Chapter 16–17</span>
+        <h2 class="chapter-title">Network Security — SGs & NACLs</h2>
+      </div>
+      <div class="topic-grid">
+
+        <div class="topic-card" id="t16">
+          <span class="topic-tag">Topic 16</span>
+          <h3 class="topic-name">Security Groups</h3>
+          <div class="topic-body">
+            <p>Security Groups act as virtual stateful firewalls at the ENI (instance) level. They evaluate inbound and outbound rules independently. Being stateful means if you allow inbound traffic on port 443, the response traffic is automatically allowed outbound without a corresponding outbound rule. Rules are permissive — you can only allow traffic, never explicitly deny. If no rule matches, traffic is denied by default.</p>
+            <p>Security Group rules can reference IP CIDRs (IPv4 or IPv6), other Security Groups (by ID), or prefix lists. Referencing another SG as a source/destination is a powerful pattern for tiered architectures — rather than specifying IP ranges, you allow traffic from any instance that belongs to a specific security group, which automatically updates as instances join or leave. You can apply up to 5 security groups per ENI, and changes take effect immediately without restarting instances.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">Stateful Firewall</span><span class="sub-chip">Inbound Rules</span><span class="sub-chip">Outbound Rules</span><span class="sub-chip">SG References</span><span class="sub-chip">CIDR Rules</span><span class="sub-chip">IPv4 & IPv6</span>
+          </div>
+        </div>
+
+        <div class="topic-card" id="t17">
+          <span class="topic-tag">Topic 17</span>
+          <h3 class="topic-name">Network ACLs (NACLs)</h3>
+          <div class="topic-body">
+            <p>Network Access Control Lists operate at the subnet boundary and are stateless — meaning you must explicitly allow both inbound and outbound traffic, including return/response traffic. Because TCP responses use ephemeral ports (typically 1024–65535), NACL rules must permit these ranges for response traffic to reach clients. NACLs process rules in numerical order, with the lowest rule number evaluated first, and the first matching rule is applied — execution stops there.</p>
+            <p>NACLs support both allow and deny rules, unlike Security Groups which only allow. This makes NACLs the right tool for explicitly blocking specific IP ranges — such as blocking a known malicious IP CIDR even if SGs would otherwise allow it. Each subnet is associated with exactly one NACL; if not explicitly associated, the default NACL (which allows all traffic) applies. NACLs are a coarse subnet-level control, while Security Groups provide the instance-level fine-grained control layer.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">Stateless Firewall</span><span class="sub-chip">Rule Ordering</span><span class="sub-chip">Allow/Deny</span><span class="sub-chip">Ephemeral Ports</span><span class="sub-chip">Subnet-Level</span><span class="sub-chip">Numbered Rules</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── CHAPTER 10: CONNECTIVITY ── -->
+    <div class="section-chapter" id="ch13">
+      <div class="chapter-header">
+        <span class="chapter-num">Chapter 18–21</span>
+        <h2 class="chapter-title">VPC Connectivity — Peering, TGW, PrivateLink & Endpoints</h2>
+      </div>
+      <div class="topic-grid">
+
+        <div class="topic-card" id="t18">
+          <span class="topic-tag">Topic 18</span>
+          <h3 class="topic-name">VPC Peering</h3>
+          <div class="topic-body">
+            <p>VPC Peering creates a private, direct networking connection between two VPCs using AWS's internal backbone — no internet, VPN, or separate hardware required. Peered VPCs can communicate using private IP addresses as if they are in the same network. Peering works within the same account, across accounts, and across regions (inter-region VPC peering). Traffic between peered VPCs stays on the AWS network and is encrypted in transit for inter-region connections.</p>
+            <p>VPC peering is non-transitive: if VPC A peers with VPC B, and VPC B peers with VPC C, VPC A cannot communicate with VPC C via B — a separate peering connection is required. This limits VPC peering to small-scale topologies. Route tables in both VPCs must be updated with routes pointing the peer's CIDR to the peering connection. DNS hostname resolution across peered VPCs requires enabling DNS resolution support on the peering connection.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">Private IP Communication</span><span class="sub-chip">Cross-Account</span><span class="sub-chip">Inter-Region</span><span class="sub-chip">Non-Transitive</span><span class="sub-chip">Route Table Updates</span><span class="sub-chip">DNS Resolution</span>
+          </div>
+        </div>
+
+        <div class="topic-card" id="t19">
+          <span class="topic-tag">Topic 19</span>
+          <h3 class="topic-name">AWS Transit Gateway</h3>
+          <div class="topic-body">
+            <p>AWS Transit Gateway (TGW) acts as a regional network hub that connects hundreds of VPCs, AWS accounts, VPNs, and Direct Connect connections through a single managed gateway. It solves the VPC peering scalability problem: instead of maintaining N×(N-1)/2 peering connections for N VPCs, each VPC attaches once to the TGW. The TGW routes traffic between all attachments using its own internal route tables, supporting transitive routing.</p>
+            <p>TGW supports multiple route tables (route domains), enabling segmentation — for example, a shared-services VPC can communicate with all others, while development and production VPCs are isolated from each other. TGW is also the integration point for Site-to-Site VPN and Direct Connect (via Transit VIF), centralizing hybrid connectivity. Bandwidth is not a concern — TGW scales elastically. Inter-region TGW peering extends this hub-and-spoke architecture globally.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">Hub-and-Spoke</span><span class="sub-chip">Centralized Routing</span><span class="sub-chip">Route Domains</span><span class="sub-chip">Multi-Account</span><span class="sub-chip">VPN Integration</span><span class="sub-chip">Inter-Region TGW</span>
+          </div>
+        </div>
+
+        <div class="topic-card" id="t20">
+          <span class="topic-tag">Topic 20</span>
+          <h3 class="topic-name">AWS PrivateLink</h3>
+          <div class="topic-body">
+            <p>AWS PrivateLink enables private connectivity between VPCs and services without exposing traffic to the public internet or requiring VPC peering, IGW, NAT, or VPN. It works by creating Interface Endpoints — ENIs in your VPC subnets — that privately connect to a service. The service provider creates an Endpoint Service backed by a Network Load Balancer; consumers create interface endpoints that resolve to private IPs within their VPC.</p>
+            <p>PrivateLink is the foundation of AWS's managed service connectivity (e.g., accessing S3, SNS, SQS, or proprietary SaaS via private IPs). It allows services to be shared across accounts with overlapping CIDR blocks since traffic is unidirectional and address translation is not required. AWS Marketplace SaaS products and partner services frequently use PrivateLink to offer customers private, secure access without the customers needing to expose internet routes.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">Interface Endpoints</span><span class="sub-chip">Endpoint Services</span><span class="sub-chip">Private IP Access</span><span class="sub-chip">Cross-Account</span><span class="sub-chip">NLB Backed</span><span class="sub-chip">No IGW Needed</span>
+          </div>
+        </div>
+
+        <div class="topic-card" id="t21">
+          <span class="topic-tag">Topic 21</span>
+          <h3 class="topic-name">VPC Endpoints</h3>
+          <div class="topic-body">
+            <p>VPC Endpoints allow your VPC to privately access AWS services without requiring internet access, NAT, or VPN. There are two types: Gateway Endpoints and Interface Endpoints. Gateway Endpoints (available for S3 and DynamoDB) add an entry in your route table pointing the service's prefix list to the gateway endpoint, keeping traffic entirely within the AWS backbone at no additional cost.</p>
+            <p>Interface Endpoints (powered by PrivateLink) create an ENI in your subnet with a private IP, enabling access to dozens of AWS services privately. They support private DNS, meaning the service's public DNS name (e.g., s3.amazonaws.com) resolves to the private endpoint IP when private DNS is enabled, requiring no application changes. Endpoint policies are IAM-like policies attached to the endpoint itself, providing an additional layer of access control over which resources and actions can flow through the endpoint.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">Gateway Endpoints</span><span class="sub-chip">Interface Endpoints</span><span class="sub-chip">S3 Endpoint</span><span class="sub-chip">DynamoDB Endpoint</span><span class="sub-chip">Private DNS</span><span class="sub-chip">Endpoint Policies</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── CHAPTER 11: HYBRID ── -->
+    <div class="section-chapter" id="ch11-hybrid">
+      <div class="chapter-header">
+        <span class="chapter-num">Chapter 22–25</span>
+        <h2 class="chapter-title">Hybrid Networking — VPN, Direct Connect & BGP</h2>
+      </div>
+      <div class="topic-grid">
+
+        <div class="topic-card" id="t22">
+          <span class="topic-tag">Topic 22</span>
+          <h3 class="topic-name">Hybrid Networking IP Concepts</h3>
+          <div class="topic-body">
+            <p>Hybrid networking connects on-premises data centers to AWS VPCs. The two primary connectivity options are Site-to-Site VPN (encrypted IPSec tunnels over the internet) and AWS Direct Connect (dedicated private fiber connections to AWS). Hybrid IP planning requires careful non-overlapping CIDR design — if your on-premises 10.0.0.0/8 range overlaps with your VPC 10.0.1.0/24, routing becomes ambiguous and connectivity fails.</p>
+            <p>BGP (Border Gateway Protocol) is the standard dynamic routing protocol used for hybrid connections. On-premises routers exchange route advertisements with AWS's Virtual Private Gateway or Transit Gateway, automatically updating routes as networks change. For overlapping CIDR scenarios, NAT at the border can mask conflicting address spaces, though this adds operational complexity. Thorough IP address management (IPAM) across the enterprise and cloud is essential to prevent conflicts as the hybrid network grows.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">VPN Connectivity</span><span class="sub-chip">Direct Connect</span><span class="sub-chip">Hybrid IP Planning</span><span class="sub-chip">Non-Overlapping CIDR</span><span class="sub-chip">BGP Routing</span><span class="sub-chip">On-Prem to Cloud</span>
+          </div>
+        </div>
+
+        <div class="topic-card" id="t23">
+          <span class="topic-tag">Topic 23</span>
+          <h3 class="topic-name">Site-to-Site VPN</h3>
+          <div class="topic-body">
+            <p>AWS Site-to-Site VPN establishes encrypted IPSec tunnels between your on-premises network and your AWS VPC via the Virtual Private Gateway (VGW) or Transit Gateway. Each VPN connection consists of two redundant tunnels for high availability — if one tunnel fails, traffic automatically fails over to the second. Tunnels terminate at different AWS endpoints in different AZs for resilience. The customer must provide a Customer Gateway device (a physical or software router) on the on-premises side.</p>
+            <p>VPN routing can be static (you manually specify on-premises CIDRs) or dynamic using BGP, where both sides advertise and learn routes automatically. BGP also provides path redundancy and faster failover detection. VPN throughput is limited to 1.25 Gbps per tunnel by AWS, making it suitable for smaller or backup connectivity needs — for high-bandwidth requirements, Direct Connect is preferred. VPN over Direct Connect is also common for adding encryption to dedicated connections.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">IPSec Tunnels</span><span class="sub-chip">Dual Tunnels</span><span class="sub-chip">Customer Gateway</span><span class="sub-chip">VGW</span><span class="sub-chip">Static Routing</span><span class="sub-chip">BGP Dynamic Routing</span>
+          </div>
+        </div>
+
+        <div class="topic-card" id="t24">
+          <span class="topic-tag">Topic 24</span>
+          <h3 class="topic-name">AWS Direct Connect</h3>
+          <div class="topic-body">
+            <p>AWS Direct Connect provides dedicated private network connectivity between your data center and AWS, bypassing the public internet entirely. It offers consistent network performance, lower latency, and higher bandwidth (1 Gbps to 100 Gbps) compared to VPN. Direct Connect connections are established at AWS Direct Connect locations (colocation facilities) where your network provider cross-connects to AWS's equipment. Hosted connections (sub-1Gbps) are available through AWS partners for smaller bandwidth needs.</p>
+            <p>Direct Connect uses Virtual Interfaces (VIFs): Private VIFs connect to VPCs via VGW, Public VIFs access AWS public services (S3, DynamoDB) over dedicated connectivity, and Transit VIFs connect to Transit Gateways for centralized multi-VPC access. BGP is mandatory for Direct Connect and is used to exchange routes between your network and AWS. For redundancy, AWS recommends two Direct Connect connections from different facilities, optionally backed by a VPN as a failover path.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">Private VIF</span><span class="sub-chip">Public VIF</span><span class="sub-chip">Transit VIF</span><span class="sub-chip">Dedicated Connection</span><span class="sub-chip">BGP</span><span class="sub-chip">DX Redundancy</span>
+          </div>
+        </div>
+
+        <div class="topic-card" id="t25">
+          <span class="topic-tag">Topic 25</span>
+          <h3 class="topic-name">BGP in AWS</h3>
+          <div class="topic-body">
+            <p>Border Gateway Protocol (BGP) is the inter-domain routing protocol used in AWS for dynamic route exchange over VPN and Direct Connect connections. You configure an Autonomous System Number (ASN) for your Customer Gateway; AWS uses ASN 64512 by default for the VGW (you can customize this). BGP sessions are established over the VPN tunnel or DX VIF, after which both sides advertise their network prefixes.</p>
+            <p>BGP attributes like AS-PATH, LOCAL_PREF, and MED are used to influence route selection and implement failover policies — for example, preferring Direct Connect for primary traffic while VPN serves as backup. Route filtering via route maps and prefix lists prevents advertising unintended routes into or from AWS. Community tags can be used to control route propagation in Direct Connect environments with multiple AWS regions. BGP is the backbone of any enterprise hybrid connectivity strategy on AWS.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">ASN</span><span class="sub-chip">Route Advertisement</span><span class="sub-chip">AS-PATH</span><span class="sub-chip">LOCAL_PREF</span><span class="sub-chip">MED</span><span class="sub-chip">Route Filtering</span><span class="sub-chip">Failover Routing</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── CHAPTER 12: SERVICES ── -->
+    <div class="section-chapter" id="ch14">
+      <div class="chapter-header">
+        <span class="chapter-num">Chapter 26–34</span>
+        <h2 class="chapter-title">AWS Services & IP Addressing</h2>
+      </div>
+      <div class="topic-grid">
+
+        <div class="topic-card" id="t26">
+          <span class="topic-tag">Topic 26</span>
+          <h3 class="topic-name">Elastic Load Balancers & IPs</h3>
+          <div class="topic-body">
+            <p>AWS offers three load balancer types with different IP characteristics. Application Load Balancers (ALB) operate at Layer 7, use dynamic IPs that change as the ALB scales, and are accessed via DNS names — you should never hardcode their IPs. Network Load Balancers (NLB) operate at Layer 4 and can be assigned static IPs or Elastic IPs per AZ, making them suitable for whitelisting and fixed-IP scenarios. Gateway Load Balancers (GWLB) enable transparent traffic inspection by operating at Layer 3, routing packets to appliances while preserving original source/destination IPs.</p>
+            <p>ALBs support IPv4 and dual-stack (IPv4 + IPv6) modes. NLBs with Elastic IPs provide the static, predictable addresses required by financial systems, partners, and security-sensitive architectures. All load balancers are highly available across AZs by default, and cross-zone load balancing distributes traffic evenly across all registered targets regardless of which AZ they're in, ensuring even IP utilization.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">ALB Dynamic IPs</span><span class="sub-chip">NLB Static IPs</span><span class="sub-chip">GWLB Transparent</span><span class="sub-chip">Dual-Stack LB</span><span class="sub-chip">Cross-Zone</span>
+          </div>
+        </div>
+
+        <div class="topic-card" id="t27">
+          <span class="topic-tag">Topic 27</span>
+          <h3 class="topic-name">EC2 Networking</h3>
+          <div class="topic-body">
+            <p>EC2 instances communicate via their primary ENI, which carries a primary private IP, an optional public IP, and is associated with security groups. Instances can have multiple ENIs attached, each in different subnets, enabling multi-homed configurations. Source/destination check is enabled by default on all ENIs — it verifies that the instance is either the source or the destination of any traffic it receives. This must be disabled on NAT instances and software routers that forward traffic on behalf of other instances.</p>
+            <p>Enhanced Networking (ENA) delivers higher bandwidth, higher PPS (packets per second), and consistently lower inter-instance latency through SR-IOV (Single Root I/O Virtualization). ENA bypasses the hypervisor for network I/O, enabling up to 100 Gbps on supported instance types. Jumbo frames (9001 MTU) are supported within VPCs, improving throughput for large data transfers by reducing per-packet overhead, though you must verify MTU support across the full network path including VPN and Direct Connect.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">Primary Private IP</span><span class="sub-chip">Multiple NICs</span><span class="sub-chip">Source/Dest Check</span><span class="sub-chip">ENA</span><span class="sub-chip">SR-IOV</span><span class="sub-chip">Jumbo Frames</span>
+          </div>
+        </div>
+
+        <div class="topic-card" id="t28">
+          <span class="topic-tag">Topic 28</span>
+          <h3 class="topic-name">IP Addressing in ECS & EKS</h3>
+          <div class="topic-body">
+            <p>Amazon ECS with the awsvpc network mode assigns a dedicated ENI per task, giving each task its own private IP address within the subnet. This aligns task networking with EC2 networking semantics — tasks get security groups, are individually addressable, and appear in VPC flow logs. The number of tasks per instance is limited by the instance's maximum ENI count and IPs per ENI, making instance type selection critical for task density.</p>
+            <p>Amazon EKS uses the VPC CNI (Container Network Interface) plugin to assign pod IPs directly from the VPC CIDR, meaning each pod gets a real VPC IP address (no overlay NAT). This provides direct pod-to-pod and pod-to-service communication without encapsulation overhead. ENI scaling and prefix delegation (assigning /28 IPv4 prefixes or /80 IPv6 prefixes to ENIs) dramatically increases pod density per node. Custom networking mode allows pods to use a different subnet than the node's primary ENI.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">awsvpc Mode</span><span class="sub-chip">ENI per Task</span><span class="sub-chip">VPC CNI</span><span class="sub-chip">Pod IPs</span><span class="sub-chip">Prefix Delegation</span><span class="sub-chip">Pod Density</span>
+          </div>
+        </div>
+
+        <div class="topic-card" id="t29">
+          <span class="topic-tag">Topic 29</span>
+          <h3 class="topic-name">Kubernetes Networking in AWS</h3>
+          <div class="topic-body">
+            <p>Kubernetes on AWS (EKS) requires planning three distinct CIDR ranges that must not overlap: the VPC CIDR (for nodes and pod IPs via VPC CNI), the Kubernetes Service CIDR (virtual IPs for ClusterIP services, defaults to 172.20.0.0/16), and optionally an overlay Pod CIDR for alternate CNI plugins. The Service CIDR is never routed in the VPC — kube-proxy implements DNAT using iptables or eBPF to translate service IPs to backing pod IPs.</p>
+            <p>CNI plugins determine pod networking behavior. The AWS VPC CNI is the default and provides native VPC IP addressing. Third-party CNIs like Calico, Cilium, and Weave Net provide overlay networking (VXLAN, IP-in-IP) with their own internal addressing, useful when VPC IP space is scarce. Cilium with eBPF bypasses iptables entirely for higher performance. For advanced use cases, the VPC CNI with security groups for pods allows granular pod-level security group enforcement, extending VPC security primitives to individual pods.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">Cluster CIDR</span><span class="sub-chip">Service CIDR</span><span class="sub-chip">Pod CIDR</span><span class="sub-chip">CNI Plugins</span><span class="sub-chip">Calico</span><span class="sub-chip">Cilium</span><span class="sub-chip">Overlay Networking</span>
+          </div>
+        </div>
+
+        <div class="topic-card" id="t30">
+          <span class="topic-tag">Topic 30</span>
+          <h3 class="topic-name">AWS Lambda Networking</h3>
+          <div class="topic-body">
+            <p>By default, AWS Lambda runs in an AWS-managed VPC with internet access but no access to your private VPC resources. To access VPC resources (RDS, ElastiCache, internal APIs), you must configure Lambda to run inside your VPC by specifying subnets and a security group. AWS creates Hyperplane ENIs shared across Lambda functions in the same account/VPC/subnet configuration, making cold start times much faster than the original per-function ENI model.</p>
+            <p>VPC-connected Lambda functions lose direct internet access unless they route through a NAT Gateway — they have no public IP. This is a common configuration mistake causing Lambda timeouts. IP exhaustion is a critical concern: Lambda scales to thousands of concurrent executions rapidly, and each execution path needs a private IP from the subnet. Best practice is to deploy Lambda in dedicated large subnets (/24 or larger) and avoid /28 or /27 subnets for Lambda workloads. Lambda also supports IPv6 dual-stack VPC connectivity.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">VPC Lambda</span><span class="sub-chip">Hyperplane ENI</span><span class="sub-chip">NAT Dependency</span><span class="sub-chip">IP Exhaustion</span><span class="sub-chip">Cold Start</span><span class="sub-chip">Subnet Sizing</span>
+          </div>
+        </div>
+
+        <div class="topic-card" id="t31">
+          <span class="topic-tag">Topic 31</span>
+          <h3 class="topic-name">AWS DNS & Route 53</h3>
+          <div class="topic-body">
+            <p>Amazon Route 53 is AWS's scalable DNS and traffic management service. It supports both public hosted zones (resolving internet-facing domain names) and private hosted zones (resolving names within one or more VPCs). The VPC-provided DNS resolver at the base VPC IP + 2 (e.g., 10.0.0.2) handles DNS resolution for both AWS-provided hostnames and Route 53 private zones when DNS support is enabled on the VPC.</p>
+            <p>Route 53 supports multiple routing policies: Simple (single record), Weighted (split traffic by percentage), Latency-based (route to lowest-latency region), Geolocation (route based on user location), Failover (primary/secondary health-based), and Multi-value (return multiple IPs with health checking). Alias records are a Route 53 extension that point to AWS resources (ELBs, CloudFront, S3) and automatically track their IP changes — unlike CNAME records, Alias records work at the zone apex. Health checks enable DNS-level failover by removing unhealthy endpoints from responses.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">Public Hosted Zones</span><span class="sub-chip">Private Hosted Zones</span><span class="sub-chip">Alias Records</span><span class="sub-chip">Weighted Routing</span><span class="sub-chip">Latency Routing</span><span class="sub-chip">Failover Routing</span><span class="sub-chip">Health Checks</span>
+          </div>
+        </div>
+
+        <div class="topic-card" id="t32">
+          <span class="topic-tag">Topic 32</span>
+          <h3 class="topic-name">Route 53 Resolver</h3>
+          <div class="topic-body">
+            <p>Route 53 Resolver enables DNS resolution across hybrid environments by creating inbound and outbound resolver endpoints. Inbound endpoints allow on-premises resolvers to forward DNS queries into AWS, resolving private hosted zone records and VPC-internal hostnames. Outbound endpoints allow VPC resources to forward DNS queries to on-premises DNS servers for resolving internal corporate domain names like internal.company.com.</p>
+            <p>Resolver rules define forwarding conditions — when a query matches a specific domain suffix (e.g., corp.example.com), it's forwarded to the specified on-premises DNS servers via the outbound endpoint. This conditional forwarding model enables seamless hybrid DNS without requiring all DNS to flow through a single central resolver. Route 53 Resolver is the foundation of DNS in any hybrid architecture and can be shared across accounts in an AWS Organization via Resource Access Manager.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">Inbound Endpoints</span><span class="sub-chip">Outbound Endpoints</span><span class="sub-chip">Hybrid DNS</span><span class="sub-chip">Conditional Forwarding</span><span class="sub-chip">Resolver Rules</span><span class="sub-chip">RAM Sharing</span>
+          </div>
+        </div>
+
+        <div class="topic-card" id="t33">
+          <span class="topic-tag">Topic 33</span>
+          <h3 class="topic-name">AWS Global Accelerator</h3>
+          <div class="topic-body">
+            <p>AWS Global Accelerator provides two static Anycast IP addresses that serve as fixed entry points to your application across multiple AWS regions. Anycast routing directs end users to the nearest AWS edge location automatically, where traffic is then forwarded over the private AWS backbone to your application endpoints — bypassing the unpredictable public internet for the majority of the network path. This significantly reduces latency and improves connection reliability for global users.</p>
+            <p>The static IP addresses never change, making Global Accelerator ideal for IP whitelisting, partner integrations, and client applications that hardcode endpoint IPs. It performs continuous health checking of endpoints and instantly reroutes traffic away from degraded or failed regions, providing sub-minute failover. Unlike CloudFront (HTTP/S caching CDN), Global Accelerator works at the TCP and UDP layer, making it suitable for non-HTTP workloads like gaming, IoT, and real-time communications.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">Anycast IPs</span><span class="sub-chip">Static Global IPs</span><span class="sub-chip">Edge Acceleration</span><span class="sub-chip">Multi-Region Failover</span><span class="sub-chip">TCP/UDP Support</span><span class="sub-chip">IP Whitelisting</span>
+          </div>
+        </div>
+
+        <div class="topic-card" id="t34">
+          <span class="topic-tag">Topic 34</span>
+          <h3 class="topic-name">AWS CloudFront Networking</h3>
+          <div class="topic-body">
+            <p>Amazon CloudFront is a global CDN with 400+ edge locations (Points of Presence) that cache and serve content close to users. CloudFront assigns dynamic edge IPs from AWS's managed IP ranges — the full list is published in the AWS IP ranges JSON endpoint and changes frequently as the network expands. Unlike Global Accelerator's fixed IPs, CloudFront IPs are not fixed, and applications that whitelist IPs must consume the IP ranges list dynamically.</p>
+            <p>CloudFront uses Anycast routing — the same IP address is announced from multiple edge locations globally, and BGP routes users to the geographically nearest edge. Geo-routing features allow content to be restricted or customized by country/region. CloudFront integrates with AWS Shield and WAF for DDoS protection and request filtering at the edge. For origin connections, CloudFront can use its own IP ranges or a dedicated set of origin-facing IPs, and origin shield adds a caching layer to reduce origin load.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">Edge IPs</span><span class="sub-chip">CDN Routing</span><span class="sub-chip">Anycast</span><span class="sub-chip">Geo-Routing</span><span class="sub-chip">IP Ranges JSON</span><span class="sub-chip">Origin Shield</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── CHAPTER 13: ADVANCED ── -->
+    <div class="section-chapter" id="ch15">
+      <div class="chapter-header">
+        <span class="chapter-num">Chapter 35–48</span>
+        <h2 class="chapter-title">Advanced Topics — IPAM, Security, Observability & Enterprise Design</h2>
+      </div>
+      <div class="topic-grid">
+
+        <div class="topic-card" id="t35">
+          <span class="topic-tag">Topic 35</span>
+          <h3 class="topic-name">IP Address Management (IPAM)</h3>
+          <div class="topic-body">
+            <p>Amazon VPC IP Address Manager (IPAM) is a managed service for planning, tracking, and monitoring IP addresses across your AWS Organization. It provides a central view of all VPC CIDRs, subnet allocations, and IP utilization across multiple accounts and regions, helping detect overlapping CIDRs before they cause connectivity problems. IPAM integrates with AWS Organizations to automatically discover and track IP usage across all member accounts without manual inventory.</p>
+            <p>IPAM pools allow you to define hierarchical CIDR allocations — a top-level pool for the organization, regional pools for each region, and account-level pools for individual teams. Allocation rules enforce CIDR size constraints and prevent teams from allocating overlapping or over-large ranges. IP monitoring alerts when subnet utilization exceeds thresholds, providing early warning before IP exhaustion affects workload launches. This governance capability is essential at enterprise scale where dozens of teams independently manage hundreds of VPCs.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">IPAM Pools</span><span class="sub-chip">Centralized Management</span><span class="sub-chip">Multi-Account</span><span class="sub-chip">Overlap Detection</span><span class="sub-chip">IP Monitoring</span><span class="sub-chip">CIDR Tracking</span>
+          </div>
+        </div>
+
+        <div class="topic-card" id="t36">
+          <span class="topic-tag">Topic 36</span>
+          <h3 class="topic-name">AWS Firewall & Security Services</h3>
+          <div class="topic-body">
+            <p>AWS Network Firewall is a stateful, managed network firewall for VPC traffic inspection. It supports both stateless (5-tuple matching) and stateful (deep packet inspection, Suricata rule engine) inspection, URL filtering, and intrusion detection/prevention. It's deployed in dedicated firewall subnets and traffic is redirected through it via Gateway Load Balancer or route table manipulation. AWS WAF (Web Application Firewall) operates at the application layer, filtering HTTP/S requests at CloudFront, ALB, or API Gateway based on rules, IP reputation lists, and geo-blocking.</p>
+            <p>AWS Shield provides DDoS protection: Shield Standard is automatically included for all AWS customers, protecting against common network and transport layer attacks. Shield Advanced provides enhanced DDoS protection with a 24/7 DDoS response team, attack diagnostics, and cost protection for scaling charges during attacks. Together, these services form a layered security architecture — Shield at the internet edge, WAF for application-layer filtering, and Network Firewall for deep VPC-level inspection.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">Network Firewall</span><span class="sub-chip">Stateful Inspection</span><span class="sub-chip">AWS WAF</span><span class="sub-chip">IP Reputation</span><span class="sub-chip">Geo-Blocking</span><span class="sub-chip">Shield Standard</span><span class="sub-chip">Shield Advanced</span>
+          </div>
+        </div>
+
+        <div class="topic-card" id="t37">
+          <span class="topic-tag">Topic 37</span>
+          <h3 class="topic-name">Observability & Monitoring</h3>
+          <div class="topic-body">
+            <p>VPC Flow Logs capture metadata about IP traffic flowing through VPC network interfaces. They record source/destination IPs and ports, protocol, bytes, packets, and whether traffic was accepted or rejected by security groups or NACLs. Flow logs are published to CloudWatch Logs or S3 and are essential for security analysis, traffic pattern investigation, and troubleshooting connectivity issues. Custom flow log formats allow capturing additional fields like TCP flags, flow direction, and traffic path.</p>
+            <p>CloudWatch Metrics provides network throughput and packet count metrics for EC2 instances and load balancers. VPC Traffic Mirroring enables deep packet inspection by duplicating inbound and outbound ENI traffic to a monitoring target (NLB or GWLB endpoint), allowing tools like Wireshark or network performance monitors to analyze actual packet content — beyond the metadata captured in flow logs. Together, these tools provide a complete network observability stack for both operational monitoring and forensic investigation.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">VPC Flow Logs</span><span class="sub-chip">Accepted/Rejected Traffic</span><span class="sub-chip">CloudWatch Metrics</span><span class="sub-chip">Traffic Mirroring</span><span class="sub-chip">Packet Capture</span><span class="sub-chip">S3 Export</span>
+          </div>
+        </div>
+
+        <div class="topic-card" id="t38">
+          <span class="topic-tag">Topic 38</span>
+          <h3 class="topic-name">Advanced AWS Networking — Mesh & Multi-Region</h3>
+          <div class="topic-body">
+            <p>Transit VPC was a legacy pattern using EC2-based routers in a hub VPC to route between spoke VPCs before Transit Gateway existed; it has been largely superseded but remains in older architectures. Service mesh networking (AWS App Mesh, or Amazon VPC Lattice) provides application-level traffic management, observability, and security between microservices, operating at Layer 7 with features like retries, circuit breaking, and mTLS — complementary to, not a replacement for, VPC-level networking.</p>
+            <p>Multi-region networking combines inter-region VPC peering or inter-region Transit Gateway peering with Route 53 latency-based routing to build globally distributed, highly available applications. SD-WAN integration allows enterprise WAN fabric to connect to AWS at multiple Direct Connect locations, providing application-aware routing across hybrid networks. AWS Cloud WAN is the latest evolution — a managed global network service that builds a unified, managed WAN connecting on-premises and cloud networks through a central dashboard and policy engine.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">Transit VPC</span><span class="sub-chip">App Mesh</span><span class="sub-chip">Service Mesh</span><span class="sub-chip">Multi-Region</span><span class="sub-chip">SD-WAN</span><span class="sub-chip">Global Architecture</span>
+          </div>
+        </div>
+
+        <div class="topic-card" id="t39">
+          <span class="topic-tag">Topic 39</span>
+          <h3 class="topic-name">Multi-Account Networking</h3>
+          <div class="topic-body">
+            <p>At enterprise scale, AWS workloads are distributed across dozens to hundreds of accounts organized via AWS Organizations. Multi-account networking strategies address how to connect these accounts securely and efficiently. Shared VPCs (Resource Access Manager) allow a central network account to own VPC subnets and share them with member accounts, so workloads from multiple accounts can co-exist in a centrally managed network without each account managing its own VPC and routing.</p>
+            <p>Centralized egress architecture routes all outbound internet traffic from spoke VPCs through a central inspection VPC with NAT Gateways, reducing the number of NAT Gateways and enabling central firewall inspection. Centralized ingress routes all inbound traffic through a shared ALB or NLB in a network account, enforcing consistent WAF and security policies. Transit Gateway with multiple route tables enforces isolation between account groups (e.g., dev cannot route to prod) while still allowing shared access to a common services VPC.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">Shared VPCs</span><span class="sub-chip">RAM Sharing</span><span class="sub-chip">Centralized Egress</span><span class="sub-chip">Centralized Ingress</span><span class="sub-chip">AWS Organizations</span><span class="sub-chip">TGW Route Domains</span>
+          </div>
+        </div>
+
+        <div class="topic-card" id="t40">
+          <span class="topic-tag">Topic 40</span>
+          <h3 class="topic-name">IPv6 Advanced AWS Topics</h3>
+          <div class="topic-body">
+            <p>IPv6-only workloads eliminate IPv4 entirely, reducing operational complexity and cost (no EIPs, no NAT Gateways needed for outbound). AWS supports IPv6-only EC2 instances, IPv6-only subnets, and IPv6-only EKS node groups. For workloads that must communicate with IPv4-only services, NAT64 and DNS64 provide translation — DNS64 rewrites AAAA responses for IPv4-only destinations to map them into a NAT64 prefix, and NAT64 translates the traffic at the VPC level.</p>
+            <p>IPv6 migration strategies range from dual-stack (add IPv6 alongside existing IPv4) to phased cutover (new workloads IPv6-only, old workloads dual-stack until deprecated). Dual-stack load balancers serve both IPv4 and IPv6 clients simultaneously. IPv6 security groups have the same rules structure as IPv4 but require explicit ::/0 or specific IPv6 CIDR rules — IPv4 rules don't automatically apply to IPv6 traffic. IPv6 VPC peering and inter-region peering work identically to IPv4 peering, providing full parity.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">IPv6-Only Workloads</span><span class="sub-chip">NAT64</span><span class="sub-chip">DNS64</span><span class="sub-chip">IPv6 Migration</span><span class="sub-chip">Dual-Stack LB</span><span class="sub-chip">IPv6 SG Rules</span>
+          </div>
+        </div>
+
+        <div class="topic-card" id="t41">
+          <span class="topic-tag">Topic 41</span>
+          <h3 class="topic-name">Performance & Scaling</h3>
+          <div class="topic-body">
+            <p>EC2 instance networking performance is bounded by instance type. The number of attachable ENIs, secondary IPs per ENI, and maximum network bandwidth vary widely — a c5.large supports 3 ENIs and 10 IPs/ENI, while a p4d.24xlarge supports 60 ENIs and 50 IPs/ENI. Packets Per Second (PPS) limits constrain throughput for small-packet workloads (e.g., VoIP, gaming) more than bandwidth limits do — a 100 Gbps instance limited to 15M PPS becomes the bottleneck at small packet sizes.</p>
+            <p>Enhanced Networking with ENA is essential for high-performance networking; without it, the hypervisor software processes every packet, adding latency and CPU overhead. Jumbo frames (9001 MTU) reduce CPU overhead and improve throughput within the VPC by reducing packet header overhead for large transfers. Placement Groups (cluster placement groups) co-locate instances on the same physical infrastructure for maximum bandwidth and minimum latency between instances, ideal for HPC and distributed computing workloads requiring tight networking.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">ENI Limits</span><span class="sub-chip">PPS Limits</span><span class="sub-chip">Bandwidth Limits</span><span class="sub-chip">Jumbo Frames 9001 MTU</span><span class="sub-chip">ENA</span><span class="sub-chip">Placement Groups</span>
+          </div>
+        </div>
+
+        <div class="topic-card" id="t42">
+          <span class="topic-tag">Topic 42</span>
+          <h3 class="topic-name">Troubleshooting AWS Networking</h3>
+          <div class="topic-body">
+            <p>AWS Reachability Analyzer is a path analysis tool that verifies whether a network path between two AWS resources is reachable without sending actual traffic. It evaluates route tables, security groups, NACLs, and gateway configurations, pinpointing exactly which component is blocking traffic. This is invaluable for debugging connectivity failures without needing to launch test instances or interpret VPC Flow Logs manually.</p>
+            <p>VPC Flow Logs reveal whether traffic is being accepted or rejected at the security group/NACL level. Traditional tools like traceroute show path information but can be misleading in AWS's virtual network (hops may not reflect actual routing). Ping tests connectivity and packet loss; nslookup and dig validate DNS resolution within the VPC; and the AWS EC2 Serial Console provides emergency access when instance networking is misconfigured. Network Access Analyzer (distinct from Reachability Analyzer) audits network configurations at scale to identify unintended internet-accessible paths across your entire AWS Organization.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">Reachability Analyzer</span><span class="sub-chip">VPC Flow Logs</span><span class="sub-chip">traceroute</span><span class="sub-chip">ping</span><span class="sub-chip">nslookup / dig</span><span class="sub-chip">Network Access Analyzer</span>
+          </div>
+        </div>
+
+        <div class="topic-card" id="t43">
+          <span class="topic-tag">Topic 43</span>
+          <h3 class="topic-name">AWS Networking Security Best Practices</h3>
+          <div class="topic-body">
+            <p>Least privilege networking means only opening the minimum required ports between the minimum required sources. Security groups referencing other security groups (instead of broad CIDRs) implement this precisely — as instances are added or removed, the rules automatically adjust. Network segmentation isolates workloads into separate subnets and VPCs by sensitivity level, limiting blast radius if one layer is compromised. Micro-segmentation extends this to the workload level using fine-grained security group rules between individual service tiers.</p>
+            <p>Zero trust networking assumes no implicit trust based on network location — every connection must be authenticated and authorized regardless of source IP. In AWS this translates to using IAM authentication for service-to-service calls (no VPC-level trust), mTLS between microservices, and VPC endpoints to eliminate internet exposure entirely. Bastion hosts (or AWS Systems Manager Session Manager as a bastion-free alternative) provide controlled administrative access to private instances without exposing SSH/RDP to the internet. Private-only workloads — running entirely in private subnets with no public IPs — represent the most secure default posture.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">Least Privilege</span><span class="sub-chip">Zero Trust</span><span class="sub-chip">Segmentation</span><span class="sub-chip">Micro-Segmentation</span><span class="sub-chip">Bastion Hosts</span><span class="sub-chip">SSM Session Manager</span>
+          </div>
+        </div>
+
+        <div class="topic-card" id="t44">
+          <span class="topic-tag">Topic 44</span>
+          <h3 class="topic-name">AWS Certifications Covering IP Addressing</h3>
+          <div class="topic-body">
+            <p>IP addressing and VPC networking appear across all AWS certification levels. The AWS Cloud Practitioner (foundational) introduces VPC concepts, public vs private IPs, and basic security groups at a conceptual level. Associate-level certifications go deeper: Solutions Architect Associate requires hands-on VPC design knowledge including subnets, routing, NAT, security groups, and NACLs; SysOps Administrator focuses on network troubleshooting and operational management; Developer Associate covers VPC-aware service configurations.</p>
+            <p>At the professional level, Solutions Architect Professional demands mastery of complex multi-VPC architectures, Transit Gateway, hybrid connectivity, and IP addressing at scale. The AWS Advanced Networking Specialty is the deepest certification, requiring expert-level knowledge of all networking topics: BGP, Direct Connect, complex routing scenarios, IPv6, load balancer internals, and network performance optimization. Each certification progressively builds on the previous, making a strong VPC and IP addressing foundation essential for the entire AWS certification path.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">Cloud Practitioner</span><span class="sub-chip">SAA</span><span class="sub-chip">SysOps</span><span class="sub-chip">Developer</span><span class="sub-chip">SAP</span><span class="sub-chip">Advanced Networking Specialty</span>
+          </div>
+        </div>
+
+        <div class="topic-card" id="t45">
+          <span class="topic-tag">Topic 45</span>
+          <h3 class="topic-name">Real Enterprise Design Topics</h3>
+          <div class="topic-body">
+            <p>Enterprise AWS networking design must address multi-region VPC architecture: each region has its own VPC topology (typically hub-and-spoke via TGW), and regions are interconnected via inter-region TGW peering or Global Accelerator depending on latency and cost requirements. Disaster Recovery (DR) networking ensures that failover regions have pre-provisioned VPCs, DNS entries, and Route 53 health checks that automatically redirect traffic to the DR region within RTO targets.</p>
+            <p>High availability routing requires redundant paths at every layer — dual NAT Gateways across AZs, dual Direct Connect connections from separate providers, and BGP failover between primary and backup paths. Cross-account networking via Shared VPCs or TGW allows central governance while enabling team autonomy. Secure hybrid connectivity combines Direct Connect with MACsec encryption (Layer 2 encryption) for the highest security posture on dedicated connections. Global applications use a combination of CloudFront, Global Accelerator, multi-region ALBs, and Route 53 geolocation routing to deliver consistent performance worldwide.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">Multi-Region</span><span class="sub-chip">DR Networking</span><span class="sub-chip">HA Routing</span><span class="sub-chip">Cross-Account</span><span class="sub-chip">MACsec</span><span class="sub-chip">Global Applications</span>
+          </div>
+        </div>
+
+        <div class="topic-card" id="t46">
+          <span class="topic-tag">Topic 46</span>
+          <h3 class="topic-name">AWS Networking Automation</h3>
+          <div class="topic-body">
+            <p>Infrastructure as Code (IaC) is the standard for managing AWS networking at scale. AWS CloudFormation provides native AWS resource management — VPCs, subnets, route tables, security groups, TGW attachments — all defined in YAML/JSON templates with full drift detection and stack rollback capabilities. AWS CDK (Cloud Development Kit) allows defining the same resources using familiar programming languages (Python, TypeScript, Java), enabling loops, functions, and unit tests for infrastructure code.</p>
+            <p>Terraform is the most widely adopted multi-cloud IaC tool, managing AWS networking resources with a declarative HCL syntax. Its state file tracks what's deployed and computes minimal diffs for changes. Terraform modules enable reusable VPC blueprints — define a standard 3-tier VPC once and instantiate it across environments with different CIDR parameters. Automated CIDR allocation via IPAM APIs, combined with Terraform or CloudFormation, eliminates manual IP tracking and prevents allocation conflicts in large, distributed infrastructure teams.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">CloudFormation</span><span class="sub-chip">Terraform</span><span class="sub-chip">CDK</span><span class="sub-chip">IaC Modules</span><span class="sub-chip">Drift Detection</span><span class="sub-chip">CIDR Automation</span>
+          </div>
+        </div>
+
+        <div class="topic-card" id="t47">
+          <span class="topic-tag">Topic 47</span>
+          <h3 class="topic-name">AWS Networking Labs Every Expert Should Practice</h3>
+          <div class="topic-body">
+            <p>Hands-on labs are essential for internalizing AWS networking concepts. Core labs include: creating a custom VPC with public and private subnets across 2 AZs, configuring NAT Gateways per AZ, setting up an IPv6-enabled dual-stack VPC, configuring Transit Gateway to connect three VPCs with route table isolation, creating a Site-to-Site VPN simulation using a software VPN instance, and setting up VPC peering between two VPCs with cross-VPC DNS resolution.</p>
+            <p>Advanced labs include: configuring Route 53 private hosted zones and inbound/outbound resolver endpoints for hybrid DNS, analyzing VPC Flow Logs to trace accepted and rejected traffic patterns, deploying EKS with VPC CNI and observing pod IP allocation from subnets, deploying a centralized inspection architecture with AWS Network Firewall and Gateway Load Balancer, and implementing IPAM to manage CIDRs across multiple accounts. Each lab reinforces a different dimension of the IP addressing model and its operational implications in real environments.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">Custom VPC Lab</span><span class="sub-chip">NAT Gateway Lab</span><span class="sub-chip">IPv6 VPC Lab</span><span class="sub-chip">TGW Lab</span><span class="sub-chip">Site-to-Site VPN Lab</span><span class="sub-chip">EKS Networking Lab</span><span class="sub-chip">Flow Logs Analysis</span>
+          </div>
+        </div>
+
+        <div class="topic-card wide" id="t48">
+          <span class="topic-tag">Topic 48</span>
+          <h3 class="topic-name">Expert-Level AWS Networking Topics</h3>
+          <div class="topic-body">
+            <p>Transit Gateway route domains (multiple route tables on a TGW) enable advanced network segmentation: a shared services attachment can be associated with all route tables while development and production attachments are isolated — all within a single TGW. Centralized inspection VPCs insert a firewall (AWS Network Firewall or third-party virtual appliance) in the traffic path between all VPCs by routing through a dedicated security VPC via TGW, enabling consistent east-west traffic inspection at scale.</p>
+            <p>Multi-account CIDR planning at the enterprise level requires a hierarchical allocation strategy — an AWS Organization root CIDR (e.g., 10.0.0.0/8) subdivided into per-OU allocations, per-account pools, per-region pools, and per-environment pools, managed via IPAM. Hybrid BGP failover uses BGP attributes (AS-PATH prepending, community tags) to implement active/passive or active/active patterns across Direct Connect and VPN paths with automatic failover. Inter-region Transit connects regions using TGW inter-region peering and route propagation. Gateway Load Balancer enables transparent service insertion — sending all traffic through security appliances without changing source/destination IPs. AWS Cloud WAN is the newest evolution: a managed global WAN with a policy-based control plane that abstracts TGW, Direct Connect, and VPN into a unified network fabric, simplifying the operation of complex global multi-region, multi-account enterprise networks.</p>
+          </div>
+          <div class="subtopics">
+            <span class="sub-chip">TGW Route Domains</span><span class="sub-chip">Centralized Inspection VPC</span><span class="sub-chip">Multi-Account CIDR Planning</span><span class="sub-chip">Hybrid BGP Failover</span><span class="sub-chip">Inter-Region Transit</span><span class="sub-chip">IPv6 Enterprise Rollout</span><span class="sub-chip">Service Insertion</span><span class="sub-chip">East-West Inspection</span><span class="sub-chip">Gateway Load Balancer</span><span class="sub-chip">AWS Cloud WAN</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- /sections-wrapper -->
+</div><!-- /content -->
+
+<footer>
+  <div>
+    <p class="f-logo">IP Address Library</p>
+    <p style="font-family:var(--mono);font-size:11px;color:rgba(255,255,255,.35);margin-top:.4rem;letter-spacing:.06em;">Complete AWS Networking Reference · 48 Topics</p>
+  </div>
+  <p class="f-note" style="color:rgba(255,255,255,.3);">IPv4 · IPv6 · VPC · Subnets · Routing · Security · Hybrid · Enterprise</p>
+</footer>
+
+</body>
+</html>
